@@ -8,7 +8,7 @@
 // Leave empty ("") if testing locally (defaults to http://localhost:3000)
 // or configuring it via the Settings modal in the browser.
 window.JAGC_CONFIG = {
-  DEFAULT_API_URL: "",
+  DEFAULT_API_URL: "https://jagc-case-bot.onrender.com",
   ORGANIZATION_NAME: "United States Armed Forces",
   CORPS_NAME: "JUDGE ADVOCATE GENERAL'S CORPS",
   FOOTER_TEXT: "PROPERTY OF JAGC - LEAKING WILL RESULT IN CONSEQUENCES"
