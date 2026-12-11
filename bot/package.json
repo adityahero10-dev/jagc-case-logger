@@ -1,0 +1,20 @@
+{
+  "name": "jagc-case-logger-bot",
+  "version": "1.0.0",
+  "description": "Discord bot and PDF generator for JAGC Corruption Reports, Ban Appeals, and Corruption Appeals.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "multer": "^1.4.5-lts.1",
+    "pdfkit": "^0.15.0"
+  }
+}

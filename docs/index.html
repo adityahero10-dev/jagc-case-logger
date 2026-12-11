@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAGC Case Logger — Investigation &amp; Appeal Portal</title>
+  <link rel="icon" type="image/png" href="assets/seal.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-brand">
+      <img src="assets/seal.png" alt="JAGC Seal" class="topbar-seal" />
+      <div>
+        <h1>JAGC Case Logger</h1>
+        <p class="topbar-sub">United States Armed Forces • Automated PDF &amp; Discord Filing</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="botStatusPill" class="status-pill status-unknown" title="Bot connection status">
+        <span class="status-dot"></span>
+        <span id="botStatusText">Checking Bot...</span>
+      </div>
+      <button type="button" id="openSettingsBtn" class="btn btn-secondary">
+        Bot Settings
+      </button>
+    </div>
+  </header>
+
+  <nav class="category-bar no-print" aria-label="Case Categories">
+    <button type="button" class="cat-tab active" data-category="corruption_report">
+      Corruption Report
+    </button>
+    <button type="button" class="cat-tab" data-category="ban_appeal">
+      Ban Appeal
+    </button>
+    <button type="button" class="cat-tab" data-category="corruption_appeal">
+      Corruption Appeal
+    </button>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left Column: Form -->
+    <section class="panel form-panel no-print">
+      <div class="panel-header">
+        <div>
+          <h2 id="formTitle">New Corruption Report</h2>
+          <p id="formSubtitle" class="muted">
+            Fill out the investigation details below. A formatted PDF will be generated, archived, and posted to Discord.
+          </p>
+        </div>
+        <button type="button" id="clearFormBtn" class="btn btn-ghost" title="Reset form fields">
+          Reset
+        </button>
+      </div>
+
+      <form id="caseForm" novalidate>
+        <!-- Dynamic fields injected by app.js -->
+        <div id="dynamicFields" class="fields-grid"></div>
+
+        <!-- Evidence Upload -->
+        <div class="field-group full-width">
+          <label for="evidenceInput" id="evidenceLabel">Evidence Screenshots (Optional)</label>
+          <div id="dropZone" class="drop-zone">
+            <input
+              type="file"
+              id="evidenceInput"
+              accept="image/*"
+              multiple
+              hidden
+            />
+            <div class="drop-zone-content">
+              <strong>Click to upload screenshots</strong> or drag &amp; drop images here
+              <span class="muted">PNG, JPG, WEBP supported • Automatically compressed &amp; embedded in the PDF</span>
+            </div>
+          </div>
+          <div id="evidencePreviewList" class="evidence-list"></div>
+        </div>
+
+        <div class="field-group full-width">
+          <label for="extraLinksInput">Extra Attachment / Evidence Links (Optional, one per line)</label>
+          <textarea
+            id="extraLinksInput"
+            rows="2"
+            placeholder="https://discord.com/channels/... or image URLs (optional)"
+          ></textarea>
+        </div>
+
+        <!-- Optional PIN if bot requires it -->
+        <div class="field-group full-width" id="pinFieldGroup">
+          <label for="accessPinInput">Agent Access PIN (if enabled on your bot)</label>
+          <input
+            type="password"
+            id="accessPinInput"
+            placeholder="Leave blank if no PIN is configured"
+            autocomplete="off"
+          />
+        </div>
+
+        <div id="formAlert" class="alert hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+            Generate PDF &amp; Post to Discord
+          </button>
+          <button type="button" id="printPreviewBtn" class="btn btn-secondary">
+            Save / Print Preview PDF
+          </button>
+        </div>
+      </form>
+
+      <!-- Result Card after submission -->
+      <div id="resultCard" class="result-card hidden">
+        <h3>Case Filed Successfully</h3>
+        <p id="resultSummary"></p>
+        <div class="result-links" id="resultLinks"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Document Preview -->
+    <section class="panel preview-panel">
+      <div class="panel-header no-print">
+        <div>
+          <h2>Live Document Preview</h2>
+          <p class="muted">Updates in real time — matches the generated PDF layout</p>
+        </div>
+        <button type="button" id="toggleMobilePreviewBtn" class="btn btn-secondary mobile-only">
+          Toggle Preview
+        </button>
+      </div>
+
+      <div id="previewContainer" class="preview-scroll">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Bot Connection Settings</h3>
+        <button type="button" id="closeSettingsBtn" class="btn btn-ghost">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">
+          Enter the public URL where your Discord bot backend is hosted (e.g., <code>https://your-bot.onrender.com</code> or <code>http://localhost:3000</code> for local testing).
+        </p>
+        <div class="field-group">
+          <label for="apiUrlInput">Bot API Base URL</label>
+          <input type="url" id="apiUrlInput" placeholder="https://your-bot.onrender.com" />
+        </div>
+        <div class="field-group">
+          <label for="savedPinInput">Saved Agent Access PIN (Optional)</label>
+          <input type="password" id="savedPinInput" placeholder="Saved in this browser only" />
+        </div>
+        <div id="settingsTestStatus" class="alert hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="testConnectionBtn" class="btn btn-secondary">Test Connection</button>
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Datalists for quick autocomplete -->
+  <datalist id="branchOptions">
+    <option value="Marine Corps"></option>
+    <option value="Army"></option>
+    <option value="Navy"></option>
+    <option value="Air Force"></option>
+    <option value="Space Force"></option>
+    <option value="Coast Guard"></option>
+    <option value="Secret Service"></option>
+    <option value="National Guard"></option>
+    <option value="Department of Defense"></option>
+  </datalist>
+
+  <datalist id="offenseNumberOptions">
+    <option value="Not counted as an offense"></option>
+    <option value="1st Offense"></option>
+    <option value="2nd Offense"></option>
+    <option value="3rd Offense"></option>
+    <option value="Permanent Blacklist"></option>
+  </datalist>
+
+  <datalist id="verdictOptions">
+    <option value="Case Closed"></option>
+    <option value="Guilty"></option>
+    <option value="Not Guilty"></option>
+    <option value="Insufficient Evidence"></option>
+    <option value="Pending Review"></option>
+  </datalist>
+
+  <datalist id="outcomeOptions">
+    <option value="Appeal Accepted"></option>
+    <option value="Appeal Rejected"></option>
+    <option value="Reduced Punishment"></option>
+    <option value="Pending Review"></option>
+  </datalist>
+
+  <datalist id="bannedFromOptions">
+    <option value="Both"></option>
+    <option value="Discord"></option>
+    <option value="Academy / Game"></option>
+  </datalist>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
